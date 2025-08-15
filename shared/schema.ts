@@ -13,11 +13,21 @@ export const tasks = pgTable("tasks", {
   followUpSent: boolean("follow_up_sent").notNull().default(false),
 });
 
+// Schema for API input that accepts string dates
+export const insertTaskApiSchema = z.object({
+  title: z.string().min(1),
+  scheduledTime: z.string().datetime().transform((val) => new Date(val)),
+  priority: z.enum(["low", "medium", "high"]).default("medium"),
+  followUpEnabled: z.boolean().default(true),
+});
+
+// Schema for database insert
 export const insertTaskSchema = createInsertSchema(tasks).omit({
   id: true,
   completed: true,
   followUpSent: true,
 });
 
+export type InsertTaskApi = z.infer<typeof insertTaskApiSchema>;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
 export type Task = typeof tasks.$inferSelect;

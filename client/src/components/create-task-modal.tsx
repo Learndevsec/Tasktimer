@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { insertTaskSchema, type InsertTask } from "@shared/schema";
+import { insertTaskApiSchema, type InsertTaskApi } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { TimePickerModal } from "./time-picker-modal";
+import { TimePickerModal } from "@/components/time-picker-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,11 +13,12 @@ import { Switch } from "@/components/ui/switch";
 import { X, Circle } from "lucide-react";
 import { z } from "zod";
 
-const formSchema = insertTaskSchema.extend({
+const formSchema = z.object({
+  title: z.string().min(1, "Task title is required"),
   date: z.string().min(1, "Date is required"),
   time: z.string().min(1, "Time is required"),
-}).omit({
-  scheduledTime: true,
+  priority: z.enum(["low", "medium", "high"]).default("medium"),
+  followUpEnabled: z.boolean().default(true),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -45,7 +46,7 @@ export function CreateTaskModal({ isOpen, onClose }: CreateTaskModalProps) {
   });
 
   const createTaskMutation = useMutation({
-    mutationFn: async (data: InsertTask) => {
+    mutationFn: async (data: InsertTaskApi) => {
       const response = await apiRequest("POST", "/api/tasks", data);
       return response.json();
     },
@@ -80,9 +81,9 @@ export function CreateTaskModal({ isOpen, onClose }: CreateTaskModalProps) {
       return;
     }
 
-    const taskData: InsertTask = {
+    const taskData: InsertTaskApi = {
       title: data.title,
-      scheduledTime,
+      scheduledTime: scheduledTime.toISOString(),
       priority: data.priority,
       followUpEnabled: data.followUpEnabled,
     };

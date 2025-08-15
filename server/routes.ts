@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertTaskSchema } from "@shared/schema";
+import { insertTaskApiSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -31,7 +31,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new task
   app.post("/api/tasks", async (req, res) => {
     try {
-      const validatedData = insertTaskSchema.parse(req.body);
+      const validatedData = insertTaskApiSchema.parse(req.body);
       const task = await storage.createTask(validatedData);
       res.status(201).json(task);
     } catch (error) {

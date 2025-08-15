@@ -34,6 +34,8 @@ export class MemStorage implements IStorage {
       id,
       completed: false,
       followUpSent: false,
+      priority: insertTask.priority || "medium",
+      followUpEnabled: insertTask.followUpEnabled ?? true,
     };
     this.tasks.set(id, task);
     return task;
